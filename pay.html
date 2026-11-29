@@ -255,7 +255,8 @@ if (q.has("paymentId") && (q.has("code") || q.has("transactionType"))) {
       if (!/^01\d{8,9}$/.test(phone)) return alertBox("휴대폰 번호를 정확히 입력해 주세요.");
       if (!$("cAgree").checked) return alertBox("취소·환불 규정에 동의해 주세요.");
 
-      const paymentId = `PAY-${order || "N"}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+      // 결제번호는 영문·숫자만 (한국결제네트웍스는 하이픈 등 특수문자 불가)
+      const paymentId = `PAY${(order || "N").replace(/[^0-9A-Za-z]/g, "")}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`.toUpperCase();
       $("payBtn").disabled = true;
       try {
         const res = await PortOne.requestPayment({
