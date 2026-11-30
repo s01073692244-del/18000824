@@ -116,5 +116,20 @@ footer a{color:#fff;margin-right:12px}
 <p>고객센터 1800-0824 · 이메일 sbxms7@naver.com</p>
 <p>Copyright (주)전국통합화물. All rights reserved.</p>
 </div></footer>
+<!-- 네이버 검색광고 전환추적 (공통) -->
+<script type="text/javascript" src="//wcs.naver.net/wcslog.js"></script>
+<script type="text/javascript">
+if(!wcs_add) var wcs_add = {};
+wcs_add["wa"] = "s_1ffee39aaba8";
+if(!_nasa) var _nasa={};
+if(window.wcs){ wcs.inflow("18000824.com"); wcs_do(_nasa); }
+</script>
+<!-- 네이버 전환추적: 전화 버튼 클릭 -->
+<script type="text/javascript">
+document.addEventListener("click",function(e){
+  var a=e.target&&e.target.closest?e.target.closest('a[href^="tel:"]'):null;
+  if(a&&window.wcs){ var _n={}; _n["cnv"]=wcs.cnv("5","1"); wcs_do(_n); }
+},true);
+</script>
 </body>
 </html>
