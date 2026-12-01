@@ -135,11 +135,11 @@ const CONFIG = {
   storeId:    "store-6dd33cc4-d834-4d3d-abad-b5744102c548", // 포트원 관리자 > 결제 연동 > 상점 아이디
   // 결제대행사별 채널키 (포트원 관리자 > 결제 연동 > 채널 관리). 기본은 이니시스, 주소에 ?pg=kpn 을 붙이면 한국결제네트웍스
   channels: {
-    inicis: "channel-key-f4583fdd-653e-48d2-bd7f-169d463b517c", // KG이니시스 (테스트)
+    inicis: "channel-key-b715366c-5665-43a5-8865-4eb7bc35a780", // KG이니시스 (실연동 MOI3753843)
     kpn:    "channel-key-e4d9b6e9-7730-4def-a4aa-dc6994e6d5fc", // 한국결제네트웍스 (테스트)
   },
   defaultPg: "inicis",
-  isTest:     true, // 실결제 승인 후 false로 바꾸고 channelKey를 실연동 채널키로 교체
+  isTest:     false, // 2026-12-01 이니시스 실연동 채널로 전환
   minAmount:  1000,
   maxAmount:  5000000,
   tel:        "1800-0824",
