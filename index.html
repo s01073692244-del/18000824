@@ -9,6 +9,8 @@
 <title>(주)전국통합화물 | 화물 · 용달이사 · 퀵 배차상담 1800-0824</title>
 <meta name="description" content="(주)전국통합화물. 1톤 용달, 원룸·소형이사, 퀵서비스, 화물운송 배차상담 1800-0824. 24시간 상담, 신용카드 결제 가능.">
 <meta name="theme-color" content="#ff6b1a">
+<meta name="color-scheme" content="only light">
+<meta name="supported-color-schemes" content="light">
 <meta property="og:type" content="website">
 <meta property="og:title" content="(주)전국통합화물 | 화물 · 용달이사 · 퀵 1800-0824">
 <meta property="og:description" content="1톤 용달, 원룸·소형이사, 퀵서비스 배차상담 1800-0824. 24시간 상담, 기업 월거래 환영.">
@@ -361,6 +363,25 @@ body{padding-bottom:76px}
 .vcard .us{font-size:12px;color:#8a8f9c;margin-top:4px}
 @media(max-width:1000px){.pcards{grid-template-columns:repeat(2,minmax(0,1fr))}.vcards{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:600px){.pcards{grid-template-columns:minmax(0,1fr)}.vcards{grid-template-columns:repeat(2,minmax(0,1fr))}.pcard .pr{font-size:26px}}
+
+:root{color-scheme:only light}
+html,body{forced-color-adjust:none}
+
+/* 모바일: 슬라이드 사진 크게 (시안2) */
+@media(max-width:760px){
+.slider{height:auto!important;min-height:0!important}
+.slide{position:relative}
+.slide:not(.on){display:none}
+.slide img{position:relative!important;right:auto!important;top:auto!important;bottom:auto!important;left:auto!important;display:block;width:calc(100% - 28px)!important;height:210px!important;margin:14px 14px 0;border-radius:16px}
+.slide .price{right:24px!important;top:150px!important;bottom:auto!important;width:84px;height:84px}
+.cap{position:relative!important;left:auto!important;top:auto!important;transform:none!important;max-width:none!important;padding:14px 18px 40px!important}
+.cap h2{font-size:24px!important;white-space:normal!important}
+.cap p{font-size:14px!important}
+.cap p br{display:inline!important}
+.tags{display:flex!important;margin-top:12px}
+.tags span{font-size:12.5px;padding:4px 9px}
+.dots{bottom:14px!important}
+}
 </style>
 </head>
 <body>
