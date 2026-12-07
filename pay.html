@@ -16,14 +16,17 @@
   header { background:var(--main); color:#fff; padding:16px; text-align:center; font-weight:700; font-size:18px; }
   main { max-width:480px; margin:0 auto; padding:16px; }
   .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:14px; }
-  .row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px dashed var(--line); }
+  .row { display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px dashed var(--line); }
   .row:last-child { border-bottom:0; }
-  .row span:first-child { color:var(--sub); }
+  .row span:first-child { color:var(--sub); white-space:nowrap; }
+  .row span:last-child { text-align:right; }
   .amount { font-size:28px; font-weight:800; color:var(--main); text-align:right; margin-top:10px; }
   label { display:block; font-size:14px; color:var(--sub); margin:12px 0 4px; }
-  input { width:100%; padding:12px; font-size:16px; border:1px solid var(--line); border-radius:8px; }
+  input, select { width:100%; padding:12px; font-size:16px; border:1px solid var(--line); border-radius:8px; background:#fff; font-family:inherit; }
   .agree { display:flex; gap:8px; align-items:flex-start; font-size:14px; margin-top:14px; }
   .agree input { width:auto; margin-top:3px; }
+  .chk { display:flex; gap:8px; align-items:center; font-size:15px; margin-top:14px; color:var(--text); }
+  .chk input { width:auto; margin:0; }
   button { width:100%; padding:16px; font-size:18px; font-weight:700; color:#fff; background:var(--main); border:0; border-radius:10px; margin-top:16px; cursor:pointer; }
   button:disabled { background:#9aa7bb; }
   .msg { text-align:center; padding:24px 8px; line-height:1.6; }
@@ -35,13 +38,18 @@
   .hidden { display:none; }
   .test { background:#fff4d6; color:#7a5a00; font-size:13px; padding:10px 12px; border-radius:8px; margin-bottom:14px; }
   h2 { font-size:18px; margin:0 0 4px; }
-  .sub { font-size:14px; color:var(--sub); margin:0 0 14px; }
-  .prod { display:flex; align-items:center; gap:12px; width:100%; text-align:left; background:#fff; color:var(--text); border:2px solid var(--line); border-radius:12px; padding:14px; margin:0 0 10px; font-size:15px; font-weight:400; cursor:pointer; }
-  .prod:hover { border-color:var(--main); background:#f3f6fb; }
-  .prod .info { flex:1; }
-  .prod .nm { font-weight:700; }
-  .prod .ds { font-size:12.5px; color:var(--sub); }
-  .prod .pr { font-weight:800; font-size:17px; color:var(--main); white-space:nowrap; }
+  .sub { font-size:14px; color:var(--sub); margin:0 0 6px; }
+  .cars { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:4px; }
+  .car { margin:0; padding:12px 8px; font-size:15px; font-weight:700; color:var(--text); background:#fff; border:2px solid var(--line); border-radius:10px; text-align:center; }
+  .car small { display:block; font-size:12px; font-weight:400; color:var(--sub); margin-top:2px; }
+  .car.on { border-color:var(--main); background:#eef3fb; color:var(--main); }
+  .calc { background:#f3f6fb; border-radius:10px; padding:12px 14px; margin-top:16px; font-size:14px; }
+  .calc .row { padding:5px 0; }
+  .calc .total { font-size:22px; font-weight:800; color:var(--main); text-align:right; margin-top:6px; }
+  table.rate { width:100%; border-collapse:collapse; font-size:13px; }
+  table.rate th, table.rate td { border:1px solid var(--line); padding:7px 6px; text-align:center; }
+  table.rate th { background:#f3f6fb; font-weight:600; }
+  table.rate td:first-child { font-weight:700; }
   ul.guide { padding-left:18px; margin:0; font-size:13.5px; color:#444; line-height:1.6; }
   ul.guide li { margin-bottom:6px; }
   .back { display:block; margin:12px auto 0; font-size:14px; color:var(--sub); background:none; padding:0; width:auto; text-decoration:underline; }
@@ -52,19 +60,58 @@
 <main>
   <div class="test" id="testNotice">⚠ 현재 테스트 모드입니다. 실제 대금이 청구되지 않습니다.</div>
 
-  <!-- 상품 선택 화면 (링크 없이 들어온 경우) -->
+  <!-- 요금 계산 화면 -->
   <section id="shopView" class="hidden">
     <div class="card">
-      <h2>서비스 결제</h2>
-      <p class="sub">이용하실 서비스를 선택해 주세요. (수도권 출발 기준 기본 운임)</p>
-      <div id="prodList"></div>
+      <h2>화물·퀵 운송 결제</h2>
+      <p class="sub">차종과 운행 거리를 고르면 아래 요금표대로 금액이 계산됩니다. (운송만 · 상하차는 고객 직접)</p>
+
+      <label>차종</label>
+      <div class="cars" id="carList"></div>
+
+      <label for="km">운행 거리 (km, 지도 경로 기준)</label>
+      <input id="km" type="number" inputmode="numeric" min="1" max="600" placeholder="예: 25">
+
+      <label for="stops">경유지</label>
+      <select id="stops">
+        <option value="0">없음</option>
+        <option value="1">1곳</option>
+        <option value="2">2곳</option>
+        <option value="3">3곳</option>
+      </select>
+
+      <label class="chk"><input type="checkbox" id="night"> 야간(22~06시) · 일요일 · 공휴일 운행 (운임 20% 할증)</label>
+
+      <div class="calc" id="calcBox">
+        <div class="row"><span>운임</span><span id="cFare">-</span></div>
+        <div class="row"><span>야간·휴일 할증</span><span id="cNight">-</span></div>
+        <div class="row"><span>경유지</span><span id="cStops">-</span></div>
+        <div class="total" id="cTotal">차종과 거리를 입력해 주세요</div>
+      </div>
+      <button id="goPay" type="button" disabled>이 금액으로 결제하기</button>
     </div>
+
+    <div class="card">
+      <h2>운송 요금표</h2>
+      <p class="sub">기본거리까지 기본요금, 넘는 거리는 km당 요금을 더합니다.</p>
+      <table class="rate" id="rateTable">
+        <thead><tr><th>차종</th><th>기본요금</th><th>~100km<br>km당</th><th>100km 초과<br>km당</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <ul class="guide" style="margin-top:12px">
+        <li>경유지 1곳: 오토바이 3,000원 · 다마스/라보/1톤 5,000원</li>
+        <li>야간(22~06시) · 일요일 · 공휴일: 운임의 20% 할증</li>
+        <li>대기: 30분까지 무료, 이후 10분당 3,000원 (발생 시 운송 후 별도 안내)</li>
+        <li>기사 도착 후 취소: 오토바이·다마스·라보 5,000원 · 1톤 10,000원</li>
+      </ul>
+    </div>
+
     <div class="card">
       <h2>이용 안내</h2>
       <ul class="guide">
-        <li><b>운송 시점:</b> 화물·퀵은 결제 확인 후 즉시 배차(24시간), 용달이사는 예약하신 날짜에 운송합니다.</li>
-        <li>기본 운임은 표시된 거리 구간 기준입니다. 대기 시간 초과, 경유지·짐 추가 등으로 요금이 달라지면 <b>운송 전에 미리 안내하고 동의를 받습니다.</b></li>
-        <li>100km 초과 구간, 대형 차량, 이사 등 상담이 필요한 건은 <a href="tel:18000824">1800-0824</a>로 상담 후 확정된 금액의 결제 링크를 문자로 보내 드립니다.</li>
+        <li><b>온라인 카드결제 대상:</b> 오토바이 · 다마스 · 라보 · 1톤 화물운송과 퀵서비스(운송만)입니다.</li>
+        <li><b>용달이사, 상하차·운반 수고비는 온라인 카드결제 대상이 아닙니다.</b> 현장 또는 계좌이체로 따로 결제해 주세요.</li>
+        <li>운송 시점: 결제 확인 후 배차하며, 예약 운송은 결제일로부터 최대 30일 이내 날짜로 받습니다.</li>
         <li>취소·환불은 <a href="/refund.html" target="_blank">취소·환불 규정</a>에 따르며, 카드 결제는 승인 취소로 환불됩니다(카드사별 영업일 3~7일).</li>
         <li>문의: <a href="tel:18000824">1800-0824</a> (24시간)</li>
       </ul>
@@ -75,6 +122,7 @@
   <section id="payView" class="hidden">
     <div class="card">
       <div class="row"><span>내용</span><span id="vName"></span></div>
+      <div class="row"><span>요금 내역</span><span id="vDetail"></span></div>
       <div class="row"><span>접수번호</span><span id="vOrder"></span></div>
       <div class="amount" id="vAmount"></div>
     </div>
@@ -88,29 +136,22 @@
         <label for="cAgree" style="margin:0;color:var(--text)"><a href="/refund.html" target="_blank">취소·환불 규정</a>과 <a href="/privacy.html" target="_blank">개인정보처리방침</a>을 확인했으며 결제에 동의합니다.</label>
       </div>
       <button id="payBtn">카드로 결제하기</button>
-      <button id="backBtn" class="back hidden" type="button">← 다른 서비스 선택</button>
+      <button id="backBtn" class="back hidden" type="button">← 다시 계산하기</button>
     </div>
     <div class="card">
       <details>
         <summary>취소·환불 규정</summary>
-        <p><b>■ 화물운송·퀵서비스 (당일·즉시 배차)</b><br>
-        1. 배차 전 취소: 전액 환불합니다.<br>
-        2. 배차 후 차량이 상차지로 출발하기 전 취소: 전액 환불합니다.<br>
-        3. 차량이 상차지로 이동 중일 때 취소: 이동한 거리에 해당하는 공차 운임(기본운임 범위 내)을 공제하고 환불합니다. 공제 금액은 취소 접수 시 먼저 안내합니다.<br>
-        4. 상차지 도착 후 고객 사정으로 운송하지 못한 경우: 기본운임을 공제하고 환불합니다.<br>
-        5. 상차 후 고객 요청으로 중단한 경우: 실제 운송한 구간의 운임을 공제하고 환불합니다.</p>
-        <p><b>■ 용달이사 (날짜 예약)</b><br>
-        1. 이사 예정일 1일 전까지 취소: 결제 금액 중 계약금을 제외하고 환불합니다. (계약금은 예약 시 안내한 금액)<br>
-        2. 이사 예정일 당일 취소: 계약금과 계약금 상당액을 합한 금액을 공제하고 환불합니다.<br>
-        3. 당사 사정으로 이사를 하지 못한 경우: 결제 금액 전액을 환불하고, 「이사화물 표준약관」에서 정한 기준에 따라 손해배상합니다.</p>
+        <p><b>■ 화물운송·퀵서비스</b><br>
+        1. 기사가 상차지에 도착하기 전 취소: 전액 환불합니다.<br>
+        2. 기사가 상차지에 도착한 뒤 고객 사정으로 취소하거나 운송하지 못한 경우: 취소료(오토바이·다마스·라보 5,000원, 1톤 10,000원)를 공제하고 환불합니다.<br>
+        3. 상차 후 고객 요청으로 중단한 경우: 실제 운송한 거리를 요금표로 계산한 금액을 공제하고 환불합니다.</p>
         <p><b>■ 공통</b><br>
         1. 당사 사정(차량 고장, 배차 불가 등)으로 운송하지 못한 경우 결제 금액 전액을 환불합니다.<br>
         2. 천재지변, 도로 통제 등 불가항력으로 운송하지 못한 경우 전액 환불합니다.<br>
-        3. 대기 시간 초과, 경유지 추가, 짐 추가 등으로 요금이 바뀌는 경우 운송 전에 먼저 안내하고 동의를 받습니다.<br>
+        3. 추가요금(경유지, 대기, 야간·휴일 할증)은 요금표에 정한 금액으로만 받으며, 운송 전에 먼저 안내합니다.<br>
         4. 운송 중 화물이 파손·분실된 경우 관련 법령과 표준약관에 따라 배상합니다. 파손·분실은 화물을 받은 날부터 30일 이내에 알려 주세요.<br>
         5. 환불은 카드 승인 취소로 처리하며, 카드사에 따라 영업일 기준 3~7일이 걸릴 수 있습니다.<br>
-        6. 이 규정에 없는 사항은 「화물자동차 운수사업법」, 「이사화물 표준약관」 등 관련 법령과 상관례에 따릅니다.<br>
-        7. 취소·환불 문의: <span class="tel"></span></p>
+        6. 취소·환불 문의: <span class="tel"></span></p>
       </details>
     </div>
   </section>
@@ -132,8 +173,7 @@ const CONFIG = {
   },
   defaultPg: "inicis",
   isTest:     false, // 2026-12-01 이니시스 실연동 채널로 전환
-  minAmount:  1000,
-  maxAmount:  5000000,
+  maxKm:      600,
   tel:        "1800-0824",
   biz: {
     name:  "(주)전국통합화물",
@@ -145,13 +185,25 @@ const CONFIG = {
     email: "sbxms7@naver.com"
   }
 };
-/* 판매 상품 (금액 수정은 여기서) */
-const PRODUCTS = [
-  { name: "오토바이 퀵 (10km 이내)", desc: "서류·소형 물품 · 즉시 배차",  price: 12000 },
-  { name: "1톤 용달 (10km 이내)",    desc: "화물·용달 운송 · 즉시 배차",  price: 40000 },
-  { name: "원룸·소형이사 기본",       desc: "1톤 용달이사 · 예약일 운송",  price: 100000 },
-];
+/* 운송 요금표 (2026-12 KG이니시스에 제출·승인된 요금표와 같게 유지하세요)
+   기본거리(baseKm)까지 기본요금(base), 100km까지 km당(per), 100km 초과 km당(per2) */
+const RATES = {
+  moto:  { name: "오토바이 퀵", desc: "서류·소형 물품", baseKm: 10, base: 12000, per: 600, per2: 500, stop: 3000 },
+  damas: { name: "다마스",      desc: "박스·소형 화물", baseKm: 10, base: 20000, per: 500, per2: 400, stop: 5000 },
+  labo:  { name: "라보",        desc: "소형 가구·가전", baseKm: 10, base: 25000, per: 500, per2: 400, stop: 5000 },
+  ton1:  { name: "1톤",         desc: "화물 운송",      baseKm: 20, base: 40000, per: 700, per2: 500, stop: 5000 },
+};
+const NIGHT_RATE = 0.2;   // 야간·일요일·공휴일 할증 (운임 기준)
+const MAX_STOPS = 3;
 /* ============================================================== */
+
+function quote(car, km, stops, night) {
+  const r = RATES[car];
+  const fare = r.base + Math.max(0, Math.min(km, 100) - r.baseKm) * r.per + Math.max(0, km - 100) * r.per2;
+  const nightFee = night ? Math.round(fare * NIGHT_RATE / 100) * 100 : 0;
+  const stopFee = stops * r.stop;
+  return { fare, nightFee, stopFee, total: fare + nightFee + stopFee };
+}
 
 const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
@@ -167,14 +219,33 @@ if (!CONFIG.isTest) $("testNotice").style.display = "none";
   document.querySelectorAll(".tel").forEach((el) => (el.textContent = CONFIG.tel));
 })();
 
+// 요금표 표시
+Object.values(RATES).forEach((r) => {
+  const tr = document.createElement("tr");
+  [r.name, `${r.baseKm}km ${won(r.base)}`, won(r.per), won(r.per2)].forEach((t) => {
+    const td = document.createElement("td"); td.textContent = t; tr.appendChild(td);
+  });
+  $("rateTable").querySelector("tbody").appendChild(tr);
+});
+
 function showMsg(cls, title, body) {
   $("payView").classList.add("hidden");
+  $("shopView").classList.add("hidden");
   const v = $("msgView");
   v.innerHTML = "";
   const t = document.createElement("div"); t.className = cls; t.textContent = title;
   const p = document.createElement("p");   p.textContent = body;
   v.append(t, p);
   v.classList.remove("hidden");
+}
+
+function readInputs(car, kmRaw, stopsRaw, nightRaw) {
+  const km = Math.ceil(Number(kmRaw));
+  const stops = parseInt(stopsRaw || "0", 10);
+  if (!RATES[car]) return null;
+  if (!Number.isFinite(km) || km < 1 || km > CONFIG.maxKm) return null;
+  if (!Number.isInteger(stops) || stops < 0 || stops > MAX_STOPS) return null;
+  return { car, km, stops, night: nightRaw === true || nightRaw === "1" };
 }
 
 // ---- 1) 모바일 결제 후 돌아온 경우 (redirectUrl) ----
@@ -188,9 +259,15 @@ if (q.has("paymentId") && (q.has("code") || q.has("transactionType"))) {
   // ---- 2) 결제 화면 ----
   let amount = 0, name = "", order = "";
 
-  function openPay(a, n, o) {
-    amount = a; name = n; order = o || "";
+  function openPay(sel, o) {
+    const r = RATES[sel.car], p = quote(sel.car, sel.km, sel.stops, sel.night);
+    amount = p.total; order = o || "";
+    name = `${r.name} 운송 ${sel.km}km`;
+    const parts = [`운임 ${won(p.fare)}`];
+    if (p.nightFee) parts.push(`할증 ${won(p.nightFee)}`);
+    if (p.stopFee) parts.push(`경유 ${sel.stops}곳 ${won(p.stopFee)}`);
     $("vName").textContent = name;
+    $("vDetail").textContent = parts.join(" + ");
     $("vOrder").textContent = order || "-";
     $("vAmount").textContent = won(amount);
     $("shopView").classList.add("hidden");
@@ -198,28 +275,53 @@ if (q.has("paymentId") && (q.has("code") || q.has("transactionType"))) {
     window.scrollTo(0, 0);
   }
 
-  if (q.has("amount")) {
-    // 2-1) 직원이 보낸 결제 링크 (paylink.html)
-    const a = parseInt(q.get("amount"), 10);
-    if (!Number.isInteger(a) || a < CONFIG.minAmount || a > CONFIG.maxAmount) {
+  if (q.has("car")) {
+    // 2-1) 직원이 보낸 결제 링크 (paylink.html) — 금액은 요금표로만 계산
+    const sel = readInputs(q.get("car"), q.get("km"), q.get("stops"), q.get("night"));
+    if (!sel) {
       showMsg("fail", "결제 링크가 올바르지 않습니다", `받으신 링크를 다시 확인하시거나 ${CONFIG.tel}로 연락 주세요.`);
     } else {
       if (q.get("cname")) $("cName").value = q.get("cname").slice(0, 20);
-      if (q.get("cphone")) $("cPhone").value = q.get("cphone").replace(/\D/g, "").slice(0, 11);
-      openPay(a, (q.get("name") || "화물운송").slice(0, 40),
-              (q.get("order") || "").replace(/[^0-9A-Za-z-]/g, "").slice(0, 20));
+      openPay(sel, (q.get("order") || "").replace(/[^0-9A-Za-z-]/g, "").slice(0, 20));
     }
   } else {
-    // 2-2) 홈페이지에서 바로 들어온 경우: 상품 선택
-    PRODUCTS.forEach((p) => {
+    // 2-2) 홈페이지에서 바로 들어온 경우: 요금 계산
+    let car = "";
+    Object.entries(RATES).forEach(([key, r]) => {
       const b = document.createElement("button");
-      b.type = "button"; b.className = "prod";
-      b.innerHTML = '<div class="info"><div class="nm"></div><div class="ds"></div></div><div class="pr"></div>';
-      b.querySelector(".nm").textContent = p.name;
-      b.querySelector(".ds").textContent = p.desc;
-      b.querySelector(".pr").textContent = won(p.price);
-      b.addEventListener("click", () => { openPay(p.price, p.name, ""); $("backBtn").classList.remove("hidden"); });
-      $("prodList").appendChild(b);
+      b.type = "button"; b.className = "car"; b.dataset.car = key;
+      b.textContent = r.name;
+      const s = document.createElement("small"); s.textContent = r.desc; b.appendChild(s);
+      b.addEventListener("click", () => {
+        car = key;
+        document.querySelectorAll(".car").forEach((x) => x.classList.toggle("on", x === b));
+        recalc();
+      });
+      $("carList").appendChild(b);
+    });
+
+    function current() { return readInputs(car, $("km").value, $("stops").value, $("night").checked); }
+
+    function recalc() {
+      const sel = current();
+      if (!sel) {
+        ["cFare", "cNight", "cStops"].forEach((id) => ($(id).textContent = "-"));
+        $("cTotal").textContent = car ? `운행 거리를 1~${CONFIG.maxKm}km로 입력해 주세요` : "차종과 거리를 입력해 주세요";
+        $("goPay").disabled = true;
+        return;
+      }
+      const p = quote(sel.car, sel.km, sel.stops, sel.night);
+      $("cFare").textContent = `${won(p.fare)} (${sel.km}km)`;
+      $("cNight").textContent = p.nightFee ? won(p.nightFee) : "-";
+      $("cStops").textContent = p.stopFee ? won(p.stopFee) : "-";
+      $("cTotal").textContent = "합계 " + won(p.total);
+      $("goPay").disabled = false;
+    }
+    ["km", "stops", "night"].forEach((id) => $(id).addEventListener("input", recalc));
+    $("night").addEventListener("change", recalc);
+    $("goPay").addEventListener("click", () => {
+      const sel = current();
+      if (sel) { openPay(sel, ""); $("backBtn").classList.remove("hidden"); }
     });
     $("backBtn").addEventListener("click", () => {
       $("payView").classList.add("hidden");
@@ -228,41 +330,39 @@ if (q.has("paymentId") && (q.has("code") || q.has("transactionType"))) {
     $("shopView").classList.remove("hidden");
   }
 
-  {
-    $("payBtn").addEventListener("click", async () => {
-      const fullName = $("cName").value.trim();
-      const phone = $("cPhone").value.replace(/\D/g, "");
-      if (!fullName) return alertBox("결제자 이름을 입력해 주세요.");
-      if (!/^01\d{8,9}$/.test(phone)) return alertBox("휴대폰 번호를 정확히 입력해 주세요.");
-      if (!$("cAgree").checked) return alertBox("취소·환불 규정에 동의해 주세요.");
+  $("payBtn").addEventListener("click", async () => {
+    const fullName = $("cName").value.trim();
+    const phone = $("cPhone").value.replace(/\D/g, "");
+    if (!fullName) return alertBox("결제자 이름을 입력해 주세요.");
+    if (!/^01\d{8,9}$/.test(phone)) return alertBox("휴대폰 번호를 정확히 입력해 주세요.");
+    if (!$("cAgree").checked) return alertBox("취소·환불 규정에 동의해 주세요.");
 
-      // 결제번호는 영문·숫자만 (한국결제네트웍스는 하이픈 등 특수문자 불가)
-      const paymentId = `PAY${(order || "N").replace(/[^0-9A-Za-z]/g, "")}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`.toUpperCase();
-      $("payBtn").disabled = true;
-      try {
-        const res = await PortOne.requestPayment({
-          storeId: CONFIG.storeId,
-          channelKey: CONFIG.channels[q.get("pg")] || CONFIG.channels[CONFIG.defaultPg],
-          paymentId,
-          orderName: order ? `${name} (${order})` : name,
-          totalAmount: amount,
-          currency: "CURRENCY_KRW",
-          payMethod: "CARD",
-          customer: { fullName, phoneNumber: phone, email: CONFIG.biz.email }, // 이니시스 필수값(이메일) — 회사 메일로 대체
-          redirectUrl: location.origin + location.pathname, // 모바일 결제 후 이 페이지로 돌아옴
-        });
-        if (!res || res.code) {
-          $("payBtn").disabled = false;
-          alertBox((res && res.message) || "결제가 취소되었습니다.");
-        } else {
-          showMsg("ok", "결제가 완료되었습니다", `결제번호 ${res.paymentId} · 감사합니다. 문의: ${CONFIG.tel}`);
-        }
-      } catch (e) {
+    // 결제번호는 영문·숫자만 (한국결제네트웍스는 하이픈 등 특수문자 불가)
+    const paymentId = `PAY${(order || "N").replace(/[^0-9A-Za-z]/g, "")}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`.toUpperCase();
+    $("payBtn").disabled = true;
+    try {
+      const res = await PortOne.requestPayment({
+        storeId: CONFIG.storeId,
+        channelKey: CONFIG.channels[q.get("pg")] || CONFIG.channels[CONFIG.defaultPg],
+        paymentId,
+        orderName: order ? `${name} (${order})` : name,
+        totalAmount: amount,
+        currency: "CURRENCY_KRW",
+        payMethod: "CARD",
+        customer: { fullName, phoneNumber: phone, email: CONFIG.biz.email }, // 이니시스 필수값(이메일) — 회사 메일로 대체
+        redirectUrl: location.origin + location.pathname, // 모바일 결제 후 이 페이지로 돌아옴
+      });
+      if (!res || res.code) {
         $("payBtn").disabled = false;
-        alertBox("결제창을 여는 중 문제가 생겼습니다. 잠시 후 다시 시도해 주세요.");
+        alertBox((res && res.message) || "결제가 취소되었습니다.");
+      } else {
+        showMsg("ok", "결제가 완료되었습니다", `결제번호 ${res.paymentId} · 감사합니다. 문의: ${CONFIG.tel}`);
       }
-    });
-  }
+    } catch (e) {
+      $("payBtn").disabled = false;
+      alertBox("결제창을 여는 중 문제가 생겼습니다. 잠시 후 다시 시도해 주세요.");
+    }
+  });
 }
 
 // alert() 대신 화면 상단 안내 (일부 인앱 브라우저에서 alert가 막히는 경우 대비)

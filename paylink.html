@@ -15,10 +15,12 @@
   main { max-width:480px; margin:0 auto; padding:16px; }
   .card { background:#fff; border:1px solid #dfe3ea; border-radius:12px; padding:18px; margin-bottom:14px; }
   label { display:block; font-size:14px; color:#666; margin:12px 0 4px; }
-  input, textarea { width:100%; padding:12px; font-size:16px; border:1px solid #dfe3ea; border-radius:8px; font-family:inherit; }
-  textarea { height:130px; resize:vertical; }
-  .quick { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
-  .quick button { flex:1 0 30%; padding:8px; font-size:14px; background:#eef2f8; color:#1450a3; border:1px solid #cdd6e4; border-radius:6px; }
+  input, textarea, select { width:100%; padding:12px; font-size:16px; border:1px solid #dfe3ea; border-radius:8px; font-family:inherit; background:#fff; }
+  textarea { height:150px; resize:vertical; }
+  .chk { display:flex; gap:8px; align-items:center; color:#222; font-size:15px; }
+  .chk input { width:auto; margin:0; }
+  .total { margin-top:14px; padding:12px; background:#eef3fb; border-radius:8px; font-size:15px; line-height:1.6; }
+  .total b { font-size:20px; color:#1450a3; }
   .btns { display:flex; gap:8px; margin-top:14px; }
   .btns button { flex:1; padding:14px; font-size:16px; font-weight:700; color:#fff; background:#1450a3; border:0; border-radius:8px; }
   .btns button.alt { background:#137a3a; }
@@ -29,15 +31,22 @@
 <header>결제 링크 만들기 (직원용)</header>
 <main>
   <div class="card">
-    <label for="amount">결제 금액 (원)</label>
-    <input id="amount" type="text" inputmode="numeric" placeholder="150000">
-    <label for="name">내용</label>
-    <input id="name" value="화물운송">
-    <div class="quick">
-      <button data-v="화물운송">화물운송</button>
-      <button data-v="용달이사">용달이사</button>
-      <button data-v="퀵서비스">퀵서비스</button>
-    </div>
+    <label for="car">차종</label>
+    <select id="car">
+      <option value="moto">오토바이 퀵</option>
+      <option value="damas">다마스</option>
+      <option value="labo">라보</option>
+      <option value="ton1" selected>1톤</option>
+    </select>
+    <label for="km">운행 거리 (km, 지도 경로 기준)</label>
+    <input id="km" type="number" inputmode="numeric" min="1" max="600" placeholder="25">
+    <label for="stops">경유지</label>
+    <select id="stops">
+      <option value="0">없음</option><option value="1">1곳</option><option value="2">2곳</option><option value="3">3곳</option>
+    </select>
+    <label class="chk" style="margin-top:14px"><input type="checkbox" id="night"> 야간(22~06시)·일요일·공휴일 (운임 20% 할증)</label>
+    <div class="total" id="total">거리를 입력하세요</div>
+
     <label for="order">접수번호 (장부 번호, 선택)</label>
     <input id="order" placeholder="20261125-01">
     <label for="cname">손님 이름 (선택, 미리 채워짐)</label>
@@ -55,23 +64,47 @@
     </div>
   </div>
 
-  <p class="note">· 결제가 들어오면 포트원 관리자 화면에서 <b>금액·접수번호가 맞는지 확인한 뒤</b> 배차하세요.<br>
+  <p class="note">· 금액은 홈페이지 요금표로 자동 계산되며 직접 바꿀 수 없습니다.<br>
+  · <b>용달이사, 상하차·운반 수고비, 1톤보다 큰 차는 카드 결제 링크를 보내지 마세요.</b> 현장 또는 계좌이체로 받으세요.<br>
+  · 대기료가 생기면 카드가 아니라 현장·계좌이체로 받으세요.<br>
+  · 결제가 들어오면 포트원 관리자 화면에서 금액·접수번호를 확인한 뒤 배차하세요.<br>
   · 이 페이지 주소는 손님에게 알려주지 마세요.</p>
 </main>
 
 <script>
-// 결제 페이지 주소 (홈페이지에 올린 pay.html 주소로 맞추세요)
+// 결제 페이지 주소
 const PAY_URL = "https://www.18000824.com/pay.html";
 const COMPANY = "(주)전국통합화물";
 const TEL = "1800-0824";
+// pay.html 의 RATES 와 같게 유지하세요
+const RATES = {
+  moto:  { name: "오토바이 퀵", baseKm: 10, base: 12000, per: 600, per2: 500, stop: 3000 },
+  damas: { name: "다마스",      baseKm: 10, base: 20000, per: 500, per2: 400, stop: 5000 },
+  labo:  { name: "라보",        baseKm: 10, base: 25000, per: 500, per2: 400, stop: 5000 },
+  ton1:  { name: "1톤",         baseKm: 20, base: 40000, per: 700, per2: 500, stop: 5000 },
+};
+function quote(car, km, stops, night) {
+  const r = RATES[car];
+  const fare = r.base + Math.max(0, Math.min(km, 100) - r.baseKm) * r.per + Math.max(0, km - 100) * r.per2;
+  const nightFee = night ? Math.round(fare * 0.2 / 100) * 100 : 0;
+  return { fare, nightFee, stopFee: stops * r.stop, total: fare + nightFee + stops * r.stop };
+}
 
 const $ = (id) => document.getElementById(id);
 const digits = (s) => (s || "").replace(/\D/g, "");
+const won = (n) => n.toLocaleString("ko-KR") + "원";
 
-function buildLink() {
+function sel() {
+  const km = Math.ceil(Number($("km").value));
+  if (!Number.isFinite(km) || km < 1 || km > 600) return null;
+  return { car: $("car").value, km, stops: parseInt($("stops").value, 10), night: $("night").checked };
+}
+
+function buildLink(s) {
   const p = new URLSearchParams();
-  p.set("amount", digits($("amount").value));
-  p.set("name", $("name").value.trim() || "화물운송");
+  p.set("car", s.car); p.set("km", s.km);
+  if (s.stops) p.set("stops", s.stops);
+  if (s.night) p.set("night", "1");
   if ($("order").value.trim()) p.set("order", $("order").value.trim());
   if ($("cname").value.trim()) p.set("cname", $("cname").value.trim());
   // 손님 휴대폰 번호는 링크(URL)에 넣지 않습니다 — 결제 화면에서 직접 입력
@@ -79,39 +112,35 @@ function buildLink() {
 }
 
 function refresh() {
-  const amt = parseInt(digits($("amount").value), 10);
-  const amtTxt = Number.isInteger(amt) ? amt.toLocaleString("ko-KR") + "원" : "(금액 입력)";
+  const s = sel();
+  if (!s) { $("total").textContent = "거리를 1~600km로 입력하세요"; $("msg").value = ""; return; }
+  const r = RATES[s.car], p = quote(s.car, s.km, s.stops, s.night);
+  let detail = `운임 ${won(p.fare)}`;
+  if (p.nightFee) detail += ` + 할증 ${won(p.nightFee)}`;
+  if (p.stopFee) detail += ` + 경유 ${s.stops}곳 ${won(p.stopFee)}`;
+  $("total").innerHTML = "";
+  $("total").append(`${r.name} ${s.km}km · ${detail}`, document.createElement("br"), "합계 ");
+  const b = document.createElement("b"); b.textContent = won(p.total); $("total").append(b);
   $("msg").value =
-    `[${COMPANY}] ${$("name").value.trim() || "화물운송"} 카드결제 안내\n` +
-    `결제금액: ${amtTxt}\n` +
-    `아래 링크를 눌러 결제해 주세요.\n${buildLink()}\n` +
+    `[${COMPANY}] ${r.name} 운송 카드결제 안내\n` +
+    `${s.km}km · 결제금액: ${won(p.total)}\n` +
+    `아래 링크를 눌러 결제해 주세요.\n${buildLink(s)}\n` +
     `문의: ${TEL}`;
 }
 
-["amount", "name", "order", "cname"].forEach((id) => $(id).addEventListener("input", refresh));
-$("amount").addEventListener("blur", () => {
-  const n = parseInt(digits($("amount").value), 10);
-  if (Number.isInteger(n)) $("amount").value = n.toLocaleString("ko-KR");
+["car", "km", "stops", "night", "order", "cname"].forEach((id) => {
+  $(id).addEventListener("input", refresh); $(id).addEventListener("change", refresh);
 });
-document.querySelectorAll(".quick button").forEach((b) =>
-  b.addEventListener("click", () => { $("name").value = b.dataset.v; refresh(); })
-);
-
-function valid() {
-  const n = parseInt(digits($("amount").value), 10);
-  if (!Number.isInteger(n) || n < 1000) { $("amount").focus(); return false; }
-  return true;
-}
 
 $("copyBtn").addEventListener("click", async () => {
-  if (!valid()) return;
+  if (!sel()) return $("km").focus();
   try { await navigator.clipboard.writeText($("msg").value); $("copyBtn").textContent = "복사됨 ✓"; }
   catch { $("msg").select(); document.execCommand("copy"); $("copyBtn").textContent = "복사됨 ✓"; }
   setTimeout(() => ($("copyBtn").textContent = "복사하기"), 1500);
 });
 
 $("smsBtn").addEventListener("click", () => {
-  if (!valid()) return;
+  if (!sel()) return $("km").focus();
   const to = digits($("cphone").value);
   // 안드로이드(갤럭시)·아이폰 모두 동작하는 형식
   const sep = /iPhone|iPad/.test(navigator.userAgent) ? "&" : "?";
