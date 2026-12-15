@@ -456,6 +456,30 @@ main>.hero{display:none!important}
 .ma-mvopt em{font-style:normal;font-size:11px;font-weight:800;color:#fff;background:#16a34a;border-radius:10px;padding:2px 7px;margin-left:4px;vertical-align:2px}
 .ma-mvopt span{font-size:12.5px;color:#6a6f7c}
 }
+
+/* 배차접수 (16002456 주문접수 형태) */
+.box.dj{background:#fff!important}
+.dj-form{display:block}
+.dj-h{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.dj-h>svg{width:30px;height:30px;color:#1b1f2a}
+.dj-h h3{font-size:26px;font-weight:900;letter-spacing:-.04em;color:#1b1f2a;margin:0}
+.dj-24{margin-left:auto;display:inline-flex;align-items:center;gap:5px;background:#ff6b1a;color:#fff;font-weight:800;font-size:14px;padding:6px 12px;border-radius:999px}
+.dj-24 svg{width:17px;height:17px}
+.dj-row{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:8px;margin-bottom:9px}
+.dj-row label{display:flex;align-items:center;gap:6px;font-weight:800;font-size:16px;letter-spacing:-.03em;color:#1b1f2a}
+.dj-i{width:21px;height:21px;color:#1b1f2a;flex:none}
+.dj-fld{position:relative}
+.dj-fld input,.dj-fld select{width:100%;height:44px;border:1.5px solid #ecdcc9;border-radius:999px;padding:0 42px 0 16px;font:inherit;font-size:15px;color:#1b1f2a;background:#fff;appearance:none;-webkit-appearance:none}
+.dj-fld input::placeholder{color:#5a5f6c}
+.dj-fld input:focus,.dj-fld select:focus{outline:none;border-color:#ff6b1a;box-shadow:0 0 0 3px rgba(255,107,26,.15)}
+.dj-sb{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;background:none;color:#ff6b1a;cursor:pointer;display:grid;place-items:center}
+.dj-sb svg{width:21px;height:21px}
+.dj-fld.sel:after{content:"";position:absolute;right:18px;top:50%;margin-top:-4px;border:6px solid transparent;border-top:8px solid #1b1f2a;border-bottom:0;pointer-events:none}
+.dj-go{margin-top:8px;width:100%;height:58px;border:0;border-radius:14px;background:linear-gradient(180deg,#ff8a3d,#ff6b1a);color:#fff;font:inherit;font-size:21px;font-weight:900;letter-spacing:-.03em;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;box-shadow:0 12px 24px -12px rgba(255,107,26,.7)}
+.dj-go svg{width:30px;height:26px;color:#fff}
+.dj-go span{font-size:28px;line-height:1}
+.dj-note{margin:10px 0 0;font-size:12.5px;color:#7a7f8c;text-align:center}
+.dj-note a{color:#1b1f2a}
 </style>
 </head>
 <body>
@@ -489,7 +513,7 @@ main>.hero{display:none!important}
     <h1>전화 한 통이면<br><mark>견적 끝</mark>, 믿고 맡기는<br>이사 · 화물</h1>
     <p>원룸이사부터 1톤 용달, 퀵서비스까지<br>차량과 요금을 먼저 안내해 드려요.</p>
     <div class="ma-photo"><img id="maPhoto" alt="원룸 이사 작업 모습"></div>
-    <a class="ma-cta" href="#quick">1분 만에 견적 문의하기 <span>→</span></a>
+    <a class="ma-cta" href="#dispatchForm">1분 만에 배차 접수하기 <span>→</span></a>
     <div class="ma-cta2"><a href="tel:18000824">📞 1800-0824</a><a href="https://pf.kakao.com/_DvbvX/chat" data-kakao target="_blank" rel="noopener noreferrer" class="kk">💬 카톡 상담</a></div>
   </div>
 
@@ -593,22 +617,15 @@ main>.hero{display:none!important}
 <div class="live" aria-live="off"><ul id="liveList"></ul></div>
 
 </section>
-<section class="box pink" id="quick">
-<div class="bh"><h3>빠른 상담</h3><a href="tel:18000824">전화</a></div>
-<p class="note">빠른 상담이 필요하시면 전화(<a href="tel:18000824" class="tl">1800-0824</a>) 부탁드립니다.</p>
-<form class="qf" id="qf" novalidate>
-<span>문의유형 <i>*</i></span>
-<div class="chk"><label><input type="checkbox" name="kind" value="화물운송">화물운송</label><label><input type="checkbox" name="kind" value="이사">이사</label><label><input type="checkbox" name="kind" value="퀵">퀵</label><label><input type="checkbox" name="kind" value="견적">견적</label></div>
-<label for="f-name"><span>이름 <i>*</i></span></label><input id="f-name" name="name" placeholder="(필수)" required>
-<label for="f-tel"><span>연락처 <i>*</i></span></label><input id="f-tel" name="tel" inputmode="tel" placeholder="(필수)" required>
-<span>상차지역</span><div class="two"><select name="from1" aria-label="상차 시도" class="sido"></select><input name="from2" placeholder="시/군/구" aria-label="상차 시군구"></div>
-<span>하차지역</span><div class="two"><select name="to1" aria-label="하차 시도" class="sido"></select><input name="to2" placeholder="시/군/구" aria-label="하차 시군구"></div>
-<label for="f-date"><span>시행날짜</span></label><input id="f-date" name="date" type="date">
-<label for="f-item"><span>보내는 물품 <i>*</i></span></label><input id="f-item" name="item" placeholder="(필수)" required>
-<label for="f-car"><span>필요차량</span></label><select id="f-car" name="car"><option value="">선택</option><option>오토바이 퀵</option><option>다마스 · 라보</option><option>1톤 용달</option><option>1톤 탑차(이사)</option><option>1.4톤 ~ 2.5톤</option><option>5톤 이상</option><option>잘 모르겠어요</option></select>
-<label for="f-ev"><span style="font-size:14px;line-height:1.3">엘리베이터 · 계단층수</span></label><input id="f-ev" name="ev" placeholder="예: 엘베 없음 3층">
-<button type="submit">빠른상담 예약하기</button>
-<p class="fb" id="qfb" role="status" aria-live="polite"></p>
+<section class="box pink dj" id="dispatchForm">
+<form class="dj-form" id="qf" novalidate>
+  <div class="dj-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM8.5 12h7M8.5 16h5"/></svg><h3>배차접수</h3><span class="dj-24"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>24시간 접수</span></div>
+  <div class="dj-row"><label for="djFrom"><svg class="dj-i" viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" fill="currentColor"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg>출발지</label><div class="dj-fld"><input id="djFrom" placeholder="주소를 검색하세요" autocomplete="off"><button type="button" class="dj-sb" data-addr="djFrom" aria-label="출발지 주소 검색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button></div></div>
+  <div class="dj-row"><label for="djTo"><svg class="dj-i" viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" fill="currentColor"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg>도착지</label><div class="dj-fld"><input id="djTo" placeholder="주소를 검색하세요" autocomplete="off"><button type="button" class="dj-sb" data-addr="djTo" aria-label="도착지 주소 검색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button></div></div>
+  <div class="dj-row"><label for="djCargo"><svg class="dj-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></svg>화물종류</label><div class="dj-fld sel"><select id="djCargo"><option value="">선택하세요</option><option>서류 · 소형 물품</option><option>박스 화물</option><option>가전 · 가구</option><option>이삿짐 (원룸 · 소형)</option><option>기업 납품 화물</option><option>기타</option></select></div></div>
+  <div class="dj-row"><label for="djCar"><svg class="dj-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 6h12v10H2zM14 9h4l3 3v4h-7z"/><circle cx="6" cy="18" r="2" fill="#fff"/><circle cx="17" cy="18" r="2" fill="#fff"/></svg>차종선택</label><div class="dj-fld sel"><select id="djCar"><option value="">선택하세요</option><option>오토바이</option><option>다마스</option><option>라보</option><option>1톤 화물</option><option>1톤 탑차 (이사)</option><option>1.4톤 이상</option><option>상담 후 결정</option></select></div></div>
+  <button type="submit" class="dj-go"><svg class="dj-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 6h12v10H2zM14 9h4l3 3v4h-7z"/><circle cx="6" cy="18" r="2" fill="#fff"/><circle cx="17" cy="18" r="2" fill="#fff"/></svg>배차 접수하기 <span>›</span></button>
+  <p class="dj-note" id="qfb">문자 앱이 열리면 전송을 눌러야 접수됩니다 · 전화 접수 <a href="tel:18000824"><b>1800-0824</b></a></p>
 </form>
 </section>
 </div>
@@ -772,15 +789,19 @@ var BOARD={
   document.querySelectorAll('.sido').forEach(function(s){s.innerHTML=sido.map(function(x,i){return '<option value="'+(i?x:'')+'">'+x+'</option>';}).join('');});
   var dt=document.getElementById('f-date');try{dt.valueAsDate=new Date();}catch(e){}
 
-  /* quick form -> SMS */
+  /* 배차접수 -> 문자 전송 */
   var f=document.getElementById('qf'),fb=document.getElementById('qfb');
-  f.addEventListener('submit',function(e){
+  var gv=function(id){return document.getElementById(id).value.trim();};
+  [].forEach.call(document.querySelectorAll('[data-addr]'),function(btn){btn.addEventListener('click',function(){
+    var inp=document.getElementById(btn.getAttribute('data-addr'));
+    if(!(window.daum&&daum.Postcode)){inp.focus();fb.textContent='주소를 직접 입력해 주세요.';return;}
+    new daum.Postcode({oncomplete:function(d){inp.value=d.roadAddress||d.jibunAddress||d.address;inp.focus();}}).open();
+  });});
+  if(f)f.addEventListener('submit',function(e){
     e.preventDefault();
-    var kinds=[].slice.call(f.querySelectorAll('input[name=kind]:checked')).map(function(x){return x.value;});
-    if(!kinds.length){fb.textContent='문의유형을 하나 이상 선택해 주세요.';return;}
-    if(!f.reportValidity())return;
-    var d=new FormData(f);
-    var body='[전국통합화물 빠른상담]\n문의: '+kinds.join(', ')+'\n이름: '+d.get('name')+'\n연락처: '+d.get('tel')+'\n상차: '+(d.get('from1')||'')+' '+d.get('from2')+'\n하차: '+(d.get('to1')||'')+' '+d.get('to2')+'\n날짜: '+d.get('date')+'\n물품: '+d.get('item')+'\n차량: '+(d.get('car')||'-')+'\n엘베/층수: '+(d.get('ev')||'-');
+    if(!gv('djFrom')){document.getElementById('djFrom').focus();fb.textContent='출발지를 입력해 주세요.';return;}
+    if(!gv('djTo')){document.getElementById('djTo').focus();fb.textContent='도착지를 입력해 주세요.';return;}
+    var body=['[(주)전국통합화물 배차접수]','출발지: '+gv('djFrom'),'도착지: '+gv('djTo'),'화물종류: '+(gv('djCargo')||'상담 필요'),'차종: '+(gv('djCar')||'상담 필요'),'희망 일시/요청사항: '].join('\n');
     fb.textContent='문자 앱에서 전송 버튼을 눌러야 접수가 완료됩니다.';
     location.href='sms:01066422454'+(/iP(hone|ad|od)/.test(navigator.userAgent)?'&':'?')+'body='+encodeURIComponent(body);
   });
@@ -809,5 +830,6 @@ document.addEventListener("click",function(e){
 },true);
 </script>
 <script>(function(){var i=document.querySelector('.slide img'),m=document.getElementById('maPhoto');if(i&&m)m.src=i.currentSrc||i.src;document.querySelectorAll('img[data-src-alt]').forEach(function(t){var o=document.querySelector('img[alt="'+t.getAttribute('data-src-alt')+'"]:not([data-src-alt])');if(o)t.src=o.currentSrc||o.src;});})();</script>
+<script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" async></script>
 </body>
 </html>
