@@ -480,6 +480,12 @@ main>.hero{display:none!important}
 .dj-go span{font-size:28px;line-height:1}
 .dj-note{margin:10px 0 0;font-size:12.5px;color:#7a7f8c;text-align:center}
 .dj-note a{color:#1b1f2a}
+
+@media(max-width:760px){
+.ma-hero #dispatchForm{margin:14px 0 0;border-radius:18px;padding:18px 14px;box-shadow:0 10px 26px -14px rgba(120,60,0,.35);border:1px solid #f0e2d4}
+.dj-moved .ma-hero .ma-cta{display:none}
+.ma-hero #dispatchForm .dj-row{grid-template-columns:90px minmax(0,1fr)}
+}
 </style>
 </head>
 <body>
@@ -831,5 +837,17 @@ document.addEventListener("click",function(e){
 </script>
 <script>(function(){var i=document.querySelector('.slide img'),m=document.getElementById('maPhoto');if(i&&m)m.src=i.currentSrc||i.src;document.querySelectorAll('img[data-src-alt]').forEach(function(t){var o=document.querySelector('img[alt="'+t.getAttribute('data-src-alt')+'"]:not([data-src-alt])');if(o)t.src=o.currentSrc||o.src;});})();</script>
 <script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" async></script>
+<script>(function(){
+  /* 모바일: 배차접수를 메인 사진 바로 아래로 이동 (PC는 원래 자리) */
+  var form=document.getElementById('dispatchForm'),photo=document.querySelector('.mapp .ma-photo');
+  if(!form||!photo)return;
+  var home=document.createComment('dispatch-home');form.parentNode.insertBefore(home,form);
+  var mq=matchMedia('(max-width:760px)');
+  function place(){
+    if(mq.matches){if(form.previousElementSibling!==photo)photo.after(form);document.documentElement.classList.add('dj-moved');}
+    else{if(home.nextSibling!==form)home.after(form);document.documentElement.classList.remove('dj-moved');}
+  }
+  mq.addEventListener?mq.addEventListener('change',place):mq.addListener(place);place();
+})();</script>
 </body>
 </html>
