@@ -456,6 +456,25 @@ main>.hero{display:none!important}
 .ma-mvopt em{font-style:normal;font-size:11px;font-weight:800;color:#fff;background:#16a34a;border-radius:10px;padding:2px 7px;margin-left:4px;vertical-align:2px}
 .ma-mvopt span{font-size:12.5px;color:#6a6f7c}
 }
+
+@media(max-width:760px){
+.ma-hero2{position:relative;padding:0!important;min-height:600px;display:flex;align-items:flex-end;overflow:hidden;background:#2a2118!important}
+.ma-hero2 .ma-bg{position:absolute;inset:0}
+.ma-hero2 .ma-bg img{width:100%;height:100%;object-fit:cover;object-position:30% 50%;display:block}
+.ma-hero2 .ma-bg:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(25,18,10,.15) 0%,rgba(25,18,10,.55) 45%,rgba(25,18,10,.82) 100%)}
+.ma-hero2 .ma-in{position:relative;padding:28px 20px 24px;width:100%}
+.ma-kick{color:#fff;font-size:16px;font-weight:700;margin:0 0 8px;opacity:.95}
+.ma-hero2 h1{color:#fff!important;font-size:34px!important;line-height:1.28!important;margin:0 0 16px!important;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.ma-hero2 h1 em{font-style:normal;color:#ffb35c}
+.ma-hero2 .ma-badges span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.45);color:#fff;backdrop-filter:blur(4px)}
+.ma-live{display:flex;align-items:center;gap:8px;color:#fff;font-weight:700;font-size:15px;margin:2px 0 0}
+.ma-live i{width:12px;height:12px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.3)}
+.ma-hero2 .ma-cta{margin-top:14px;font-size:18px;padding:17px}
+.ma-promise{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:10px;background:#fff;border-radius:14px;padding:12px 6px}
+.ma-promise span{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13.5px;font-weight:700;color:#1b1f2a}
+.ma-promise span+span{border-left:1px solid #eee}
+.ma-promise strong{color:#ff6b1a}
+}
 </style>
 </head>
 <body>
@@ -484,13 +503,16 @@ main>.hero{display:none!important}
 <main id="top">
 <!-- ===== 모바일 전용 앱형 화면 ===== -->
 <div class="mapp">
-  <div class="ma-hero">
-    <div class="ma-badges"><span>정식 등록 법인</span><span>10년 이상 운영</span><span>24시간 상담</span></div>
-    <h1>전화 한 통이면<br><mark>견적 끝</mark>, 믿고 맡기는<br>이사 · 화물</h1>
-    <p>원룸이사부터 1톤 용달, 퀵서비스까지<br>차량과 요금을 먼저 안내해 드려요.</p>
-    <div class="ma-photo"><img id="maPhoto" alt="원룸 이사 작업 모습"></div>
-    <a class="ma-cta" href="#quick">1분 만에 견적 문의하기 <span>→</span></a>
-    <div class="ma-cta2"><a href="tel:18000824">📞 1800-0824</a><a href="https://pf.kakao.com/_DvbvX/chat" data-kakao target="_blank" rel="noopener noreferrer" class="kk">💬 카톡 상담</a></div>
+  <div class="ma-hero ma-hero2">
+    <div class="ma-bg"><img id="maPhoto" alt="원룸 이사 작업 모습"></div>
+    <div class="ma-in">
+      <p class="ma-kick">복잡한 견적은 그만!</p>
+      <h1><em>전화 한 통</em>이면 견적,<br><em>믿고 맡기는</em> 이사</h1>
+      <div class="ma-badges"><span>10년 이상 운영</span><span>정식 등록 법인</span><span>24시간 상담</span></div>
+      <p class="ma-live"><i></i>지금 상담 접수 중</p>
+      <a class="ma-cta" href="#quick">1분 만에 견적 문의하기 <span>→</span></a>
+      <div class="ma-promise"><span><b>🧾</b>수고비 <strong>미리 안내</strong></span><span><b>🚫</b>현장 추가 요구 <strong>없음</strong></span></div>
+    </div>
   </div>
 
   <div class="ma-sec">
